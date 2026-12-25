@@ -26,3 +26,12 @@ def driver():
 @pytest.fixture(scope="function")
 def base_url():
     return BASE_URL
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    driver = item.funcargs.get("driver")
+    if report.when == "call" and report.failed and driver:
+        print("Failed at URL:", driver.current_url)
+        driver.save_screenshot(f"{item.name}.png")
